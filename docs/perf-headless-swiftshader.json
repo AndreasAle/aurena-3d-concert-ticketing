@@ -1,0 +1,16 @@
+{
+  "note": "Headless Chromium + SwiftShader (software GL). NOT representative of real GPUs.",
+  "fps": 9.8,
+  "worstFrameMs": 143,
+  "drawCalls": 26,
+  "triangles": 267378,
+  "geometries": 48,
+  "textures": 32,
+  "seats": 7760,
+  "camPos": [
+    -11.3,
+    14.4,
+    19.7
+  ],
+  "dpr": 1
+}

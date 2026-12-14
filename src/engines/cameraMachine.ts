@@ -1,0 +1,35 @@
+/** Pure camera state machine: which transitions are legal and which controls are allowed. */
+export type CamState =
+  | 'INTRO' | 'ARENA_OVERVIEW' | 'SECTION_TRANSITION' | 'SECTION_VIEW'
+  | 'SEAT_TRANSITION' | 'SEAT_PREVIEW' | 'RETURN_TO_SECTION' | 'RETURN_TO_OVERVIEW'
+
+export type CamEvent =
+  | 'INTRO_DONE' | 'SKIP_INTRO' | 'SELECT_SECTION' | 'ARRIVED' | 'SELECT_SEAT_PREVIEW'
+  | 'BACK' | 'RESET'
+
+const T: Record<CamState, Partial<Record<CamEvent, CamState>>> = {
+  INTRO: { INTRO_DONE: 'ARENA_OVERVIEW', SKIP_INTRO: 'ARENA_OVERVIEW' },
+  ARENA_OVERVIEW: { SELECT_SECTION: 'SECTION_TRANSITION', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', RESET: 'RETURN_TO_OVERVIEW' },
+  // Interruption: a new request while moving re-targets from the current camera pose.
+  SECTION_TRANSITION: { ARRIVED: 'SECTION_VIEW', SELECT_SECTION: 'SECTION_TRANSITION', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', BACK: 'RETURN_TO_OVERVIEW', RESET: 'RETURN_TO_OVERVIEW' },
+  SECTION_VIEW: { SELECT_SECTION: 'SECTION_TRANSITION', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', BACK: 'RETURN_TO_OVERVIEW', RESET: 'RETURN_TO_OVERVIEW' },
+  SEAT_TRANSITION: { ARRIVED: 'SEAT_PREVIEW', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', SELECT_SECTION: 'SECTION_TRANSITION', BACK: 'RETURN_TO_SECTION', RESET: 'RETURN_TO_OVERVIEW' },
+  SEAT_PREVIEW: { SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', BACK: 'RETURN_TO_SECTION', SELECT_SECTION: 'SECTION_TRANSITION', RESET: 'RETURN_TO_OVERVIEW' },
+  RETURN_TO_SECTION: { ARRIVED: 'SECTION_VIEW', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', SELECT_SECTION: 'SECTION_TRANSITION', BACK: 'RETURN_TO_OVERVIEW', RESET: 'RETURN_TO_OVERVIEW' },
+  RETURN_TO_OVERVIEW: { ARRIVED: 'ARENA_OVERVIEW', SELECT_SECTION: 'SECTION_TRANSITION', SELECT_SEAT_PREVIEW: 'SEAT_TRANSITION', RESET: 'RETURN_TO_OVERVIEW' },
+}
+
+export function nextState(s: CamState, e: CamEvent): CamState | null {
+  return T[s][e] ?? null
+}
+export const isTransition = (s: CamState) => s === 'INTRO' || s === 'SECTION_TRANSITION' || s === 'SEAT_TRANSITION' || s === 'RETURN_TO_SECTION' || s === 'RETURN_TO_OVERVIEW'
+
+export interface Permissions { orbit: boolean; look: boolean; pickSection: boolean; pickSeat: boolean }
+export function permissionsFor(s: CamState): Permissions {
+  return {
+    orbit: s === 'ARENA_OVERVIEW' || s === 'SECTION_VIEW',
+    look: s === 'SEAT_PREVIEW',
+    pickSection: s === 'ARENA_OVERVIEW' || s === 'SECTION_VIEW',
+    pickSeat: s === 'SECTION_VIEW',
+  }
+}
