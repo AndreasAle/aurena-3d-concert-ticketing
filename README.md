@@ -56,6 +56,8 @@ The 3D scene is never reloaded. The intro, overview, section view and seat previ
 
 ## Quick start
 
+Live demo: **https://andreasale.github.io/aurena-3d-concert-ticketing/**
+
 Requirements: Node.js 20+ and npm.
 
 ```bash
